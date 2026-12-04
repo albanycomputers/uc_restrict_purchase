@@ -24,6 +24,48 @@ unless the code sets `$node->uc_restrict_purchase_roles`.
 | Show the button to anonymous users only | On by default: a logged-in user without the role sees only the message (a login button is no use to them). Untick when the button leads to a join page. |
 | On the product page, show the message or button in place of | Its position on the product page: the Add to cart button, the sell price or the display price. |
 
+## Regions
+
+For products whose SKUs are each sold to some places only, such as a
+membership with UK, Europe and World prices, or an electrical item with a
+UK, European or US mains plug (one SKU per plug; the customer is switched
+to the plug for their address). The region is found from the address the
+customer enters, not from their IP address.
+
+1. **Store > Configuration > Regions** (`admin/store/settings/regions`):
+   add the regions, choose the region for countries not listed, and put
+   each country in a region. Only countries installed in the store are
+   listed; countries installed later fall into the default region.
+2. On the product, **Features** tab, add a **Region restriction** for each
+   SKU (or one for "Any" SKU):
+   - **Can be bought for addresses**: *only in these regions*, or *in every
+     region except these* (for a product that must not be sold to some
+     markets), and the regions.
+   - **Swap group**: SKUs that are the same thing for different regions
+     share a group, e.g. `1yr` on the UK, Europe and World one-year SKUs.
+     Within a group each region can have only one SKU.
+3. Back on the Regions page, under **Checkout**: which address to check
+   (billing, or delivery when the order ships), what to do with a mismatch
+   (switch or refuse) and the two messages.
+
+At checkout, when the customer presses **Review order**, each restricted
+item is checked against the region of the address country:
+
+- **Switch**: the item is changed to the SKU in its swap group for that
+  region - in the cart and the order - and the review page shows the
+  message and the new total before anything is paid. An admin comment on
+  the order records the change. With no matching SKU (or no swap group) the
+  item is refused instead.
+- **Refuse**: the customer stays on the checkout page with the message and
+  changes the item in the cart.
+
+A country in no region (no default set) cannot buy an item restricted to
+"only these regions", but can buy one restricted to "every region except".
+
+To stop a product being sold to some markets, add one Region restriction
+for "Any" SKU, *every region except* those markets, and no swap group.
+A region cannot be deleted while a product feature or the default uses it.
+
 ## Where it applies
 
 - Product page: Add to cart (and the prices, if set) replaced.
@@ -46,6 +88,9 @@ The block is a `div.uc-restrict-purchase` holding
 `div.uc-restrict-purchase-message.description`.
 
 ## For developers
+
+`uc_restrict_purchase_country_region($country_id)` gives the region machine
+name of an Ubercart country (its own, else the default, else '').
 
 `uc_restrict_purchase_allowed($node, $account = NULL)` returns whether an
 account (default: the current user) may buy a loaded product.

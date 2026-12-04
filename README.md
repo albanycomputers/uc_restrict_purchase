@@ -1,8 +1,10 @@
 # Ubercart Restrict Purchase
 
-Limits who can buy each Ubercart product, by role. A club can sell some
-items to full members only, or a shop can sell trade items to reseller
-accounts only, while everyone can still see the product.
+Limits who can buy each Ubercart product: by role, and by the region of
+the customer's address. A club can sell some items to full members only, or
+a shop can sell trade items to reseller accounts only, while everyone can
+still see the product; and a product priced per region (UK / Europe /
+World) cannot be bought at the wrong region's price.
 
 - **Per product.** Tick the roles allowed to buy the product on its edit
   form. With no roles ticked, anyone can buy it.
@@ -15,10 +17,22 @@ accounts only, while everyone can still see the product.
 - **Really blocks the purchase.** The add to cart itself is refused, so
   catalog buttons, Views "Add to cart" fields and `cart/add` links cannot be
   used to get round the restriction.
+- **Regions.** Group the store's countries into regions you name (UK,
+  Europe, World, Asia...). A *Region restriction* product feature says which
+  regions each SKU is for. At checkout, an item whose SKU is not for the
+  region of the address is switched to the matching SKU (shown on the review
+  page, before payment) or refused. For example, a membership priced for
+  UK / Europe / World postage, or an electrical item with a different mains
+  plug for the UK, Europe and the US. The region comes from the address the
+  customer enters (not their IP address), and only orders placed through
+  the checkout form are checked: payment methods with their own checkout that skips it (such as
+  PayPal Express Checkout) and orders created by staff are not.
 
 ## Requirements
 
 - Ubercart: Product (`uc_product`) and Cart (`uc_cart`).
+- Switching an item to another region's SKU needs Attributes (`uc_attribute`):
+  the SKUs are option combinations. Without it, a mismatch is refused.
 
 ## Installation
 
@@ -28,6 +42,20 @@ accounts only, while everyone can still see the product.
    the **Restrict purchase** tab.
 3. Edit each product and tick the roles that may buy it, under *Product
    information*.
+
+To restrict by region:
+
+4. At *Store > Configuration > Regions*, add the regions (for example UK,
+   Europe, World), choose the region for countries not listed, and put each
+   country in a region. Under *Checkout*, choose the address to check
+   (billing or delivery), whether a mismatch is switched or refused, and
+   the messages.
+5. Edit the product, open its **Features** tab, choose **Region
+   restriction** and click *Add*. Pick the SKU (or *Any*), whether it can
+   be bought *only in these regions* or *in every region except these*,
+   tick the regions, and give SKUs that are the same thing for different
+   regions the same **Swap group** (for example `1yr`). Add one feature per
+   SKU.
 
 See [MANUAL.md](MANUAL.md) for the settings and their limits.
 
@@ -45,7 +73,7 @@ Bugs and feature requests should be reported in the issue queue:
 https://github.com/backdrop-contrib/uc_restrict_purchase/issues
 
 ## Security
-Reviewed on 3 November 2026 for the kinds of vulnerability reported in the Drupal security advisories of 7 to 28 October 2026. Those advisories were for Drupal 10/11 and do not apply to Backdrop directly; this module was checked for the same classes of mistake.
+Reviewed on 4 December 2026 for the kinds of vulnerability reported in the Drupal security advisories up to 2 December 2026. Those advisories were for Drupal 10/11 and do not apply to Backdrop directly; this module was checked for the same classes of mistake.
 
 Please report security issues privately to security@backdropcms.org, not in the issue queue.
 
